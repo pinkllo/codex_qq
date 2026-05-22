@@ -239,7 +239,7 @@ textarea:focus {
   box-shadow: var(--composer-shadow);
   display: grid;
   gap: 10px;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   margin: 12px clamp(16px, 7vw, 92px) 22px;
   padding: 10px;
 }

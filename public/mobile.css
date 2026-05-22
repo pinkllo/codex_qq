@@ -96,7 +96,7 @@
 
   .composer {
     bottom: calc(12px + env(safe-area-inset-bottom));
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
     left: 12px;
     margin: 0;
     padding: 8px;

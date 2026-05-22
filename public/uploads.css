@@ -2,6 +2,7 @@
   align-items: center;
   display: flex;
   gap: 8px;
+  grid-column: 1 / -1;
   min-width: 0;
 }
 
@@ -30,10 +31,15 @@
 .uploadList {
   color: var(--muted);
   display: flex;
-  flex-wrap: wrap;
+  flex: 1;
+  flex-wrap: nowrap;
   font-size: 12px;
   gap: 6px;
   min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 2px 0;
+  scrollbar-width: thin;
 }
 
 .uploadItem {
@@ -45,13 +51,24 @@
   max-width: 240px;
   overflow: hidden;
   padding: 4px 6px;
+  flex: 0 0 auto;
+}
+
+.uploadItem.image {
+  border-radius: 18px;
+  gap: 4px;
+  padding: 3px;
 }
 
 .uploadItem img {
-  border-radius: 50%;
-  height: 24px;
+  border-radius: 14px;
+  height: 42px;
   object-fit: cover;
-  width: 24px;
+  width: 42px;
+}
+
+.uploadItem.image b {
+  display: none;
 }
 
 .uploadItem b {

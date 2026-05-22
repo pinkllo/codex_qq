@@ -36,7 +36,7 @@
 
   function uploadItemNode(item) {
     const node = document.createElement("span");
-    node.className = "uploadItem";
+    node.className = item.kind === "image" ? "uploadItem image" : "uploadItem file";
     if (item.kind === "image") {
       node.append(imageNode(item));
     }

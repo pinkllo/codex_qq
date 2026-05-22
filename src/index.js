@@ -5,7 +5,7 @@ import { CodexClient } from "./codex-client.js";
 import { loadConfig } from "./config.js";
 import { cleanOutboundText, containsKeyword, extractPlainText, getReplyMessageId, hasAtSelf, isCommand, shouldTriggerGroup, sleep, splitMessage } from "./message-utils.js";
 import { OneBotClient } from "./onebot-client.js";
-import { startPanelExposure } from "./panel-notifier.js";
+import { createPanelExposureManager } from "./panel-notifier.js";
 import { createPanelServer } from "./panel-server.js";
 import { StateStore } from "./state-store.js";
 
@@ -23,8 +23,7 @@ const sessionChains = new Map();
 const notificationCooldown = new Map();
 const handleCommand = createCommandHandler({ stateStore, buildSessionKey, sendText, getPanelUrl });
 const panel = createPanelServer({ config, codexClient });
-let panelExposure = null;
-let panelExposureStarted = false;
+const panelExposure = createPanelExposureManager({ panel, log });
 
 function log(message, ...args) {
   console.log(`[codex_qq] ${message}`, ...args);
@@ -264,34 +263,20 @@ onebot.on("message", (payload) => {
 const server = startHealthServer();
 await panel.listen();
 log(`panel listening on ${panel.url}`);
+panelExposure.getUrl().catch((error) => log(`failed to start panel tunnel: ${String(error.message || error)}`));
 onebot.connect();
 
 function shutdown() {
   log("shutting down");
-  panelExposure?.close();
+  panelExposure.close();
   panel.close();
   server.close();
   onebot.close();
   process.exit(0);
 }
 
-async function ensurePanelExposure() {
-  if (panelExposureStarted) {
-    return;
-  }
-  try {
-    panelExposureStarted = true;
-    panelExposure = await startPanelExposure({ panel, log });
-    log(`panel public url: ${panelExposure.publicUrl}`);
-  } catch (error) {
-    panelExposureStarted = false;
-    throw error;
-  }
-}
-
 async function getPanelUrl() {
-  await ensurePanelExposure();
-  return panelExposure.publicUrl;
+  return panelExposure.getUrl();
 }
 
 process.on("SIGINT", shutdown);

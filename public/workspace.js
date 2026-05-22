@@ -3,7 +3,12 @@
     roots: [],
     currentPath: "",
     selectedPath: "",
+    codeScale: 1,
   };
+
+  const CODE_SCALE_STEP = 0.1;
+  const CODE_SCALE_MIN = 0.75;
+  const CODE_SCALE_MAX = 1.6;
 
   const nodes = {
     chatViewBtn: document.querySelector("#chatViewBtn"),
@@ -18,6 +23,9 @@
     fileContent: document.querySelector("#fileContent"),
     diffList: document.querySelector("#diffList"),
     reviewBtn: document.querySelector("#reviewBtn"),
+    zoomOutBtn: document.querySelector("#zoomOutBtn"),
+    zoomResetBtn: document.querySelector("#zoomResetBtn"),
+    zoomInBtn: document.querySelector("#zoomInBtn"),
   };
 
   nodes.chatViewBtn.addEventListener("click", showChat);
@@ -27,6 +35,9 @@
   nodes.diffTabBtn.addEventListener("click", loadDiff);
   nodes.rootBtn.addEventListener("click", loadRoots);
   nodes.reviewBtn.addEventListener("click", loadDiff);
+  nodes.zoomOutBtn.addEventListener("click", () => setCodeScale(state.codeScale - CODE_SCALE_STEP));
+  nodes.zoomResetBtn.addEventListener("click", () => setCodeScale(1));
+  nodes.zoomInBtn.addEventListener("click", () => setCodeScale(state.codeScale + CODE_SCALE_STEP));
 
   window.workspacePanel = {
     showWorkspace,
@@ -105,7 +116,7 @@
     setBusy(true);
     try {
       const payload = await window.panelApi("/api/workspace/diff");
-      renderDiff(payload.files || []);
+      renderDiff({ files: payload.files || [], errors: payload.errors || [] });
       setWorkspaceView("diff");
     } catch (error) {
       nodes.diffList.textContent = `错误: ${error.message}`;
@@ -114,12 +125,27 @@
     }
   }
 
-  function renderDiff(files) {
+  function renderDiff({ files, errors }) {
+    const errorNodes = errors.map(diffErrorNode);
     if (!files.length) {
-      nodes.diffList.textContent = "当前没有检测到修改。";
+      nodes.diffList.replaceChildren(...errorNodes, emptyDiffNode());
       return;
     }
-    nodes.diffList.replaceChildren(...files.map(diffFileNode));
+    nodes.diffList.replaceChildren(...errorNodes, ...files.map(diffFileNode));
+  }
+
+  function emptyDiffNode() {
+    const node = document.createElement("div");
+    node.className = "diffEmpty";
+    node.textContent = "当前没有检测到修改。";
+    return node;
+  }
+
+  function diffErrorNode(message) {
+    const node = document.createElement("div");
+    node.className = "diffError";
+    node.textContent = message;
+    return node;
   }
 
   function diffFileNode(file) {
@@ -128,7 +154,10 @@
     const title = document.createElement("div");
     title.className = "diffTitle";
     title.textContent = file.path;
-    wrapper.append(title, ...file.lines.map(diffLineNode));
+    const body = document.createElement("div");
+    body.className = "diffBody";
+    body.append(...file.lines.map(diffLineNode));
+    wrapper.append(title, body);
     return wrapper;
   }
 
@@ -180,6 +209,12 @@
     nodes.treeTabBtn.classList.toggle("active", name === "tree");
     nodes.codeTabBtn.classList.toggle("active", name === "code");
     nodes.diffTabBtn.classList.toggle("active", name === "diff");
+  }
+
+  function setCodeScale(value) {
+    state.codeScale = Math.min(CODE_SCALE_MAX, Math.max(CODE_SCALE_MIN, Number(value.toFixed(2))));
+    document.documentElement.style.setProperty("--code-font-size", `${Math.round(13 * state.codeScale)}px`);
+    nodes.zoomResetBtn.textContent = `${Math.round(state.codeScale * 100)}%`;
   }
 
   function showWorkspaceError(error) {

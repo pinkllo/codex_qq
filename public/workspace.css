@@ -3,6 +3,16 @@
   gap: 6px;
 }
 
+.viewTabs button,
+.workspaceSubtabs button {
+  background: #f8fafc;
+}
+
+.viewTabs button:hover,
+.workspaceSubtabs button:hover {
+  background: var(--accent-soft);
+}
+
 .workspacePanel {
   display: none;
   grid-template-rows: auto 1fr;
@@ -26,6 +36,7 @@ body.workspaceMode .composer {
 }
 
 .workspaceSubtabs button.active {
+  background: var(--accent-soft);
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -63,10 +74,14 @@ body.workspaceDiffMode .workspaceDiff {
 }
 
 .codeHeader {
+  align-items: center;
   background: var(--panel);
   border: 1px solid var(--line);
   border-bottom: 0;
   border-radius: 6px 6px 0 0;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
   padding: 10px 12px;
 }
 
@@ -83,18 +98,30 @@ body.workspaceDiffMode .workspaceDiff {
   overflow-wrap: anywhere;
 }
 
+.codeTools {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.codeTools button {
+  min-width: 40px;
+  padding: 6px 9px;
+}
+
 .fileContent {
   background: #0f172a;
   border: 1px solid #1e293b;
   border-radius: 0 0 6px 6px;
   color: #e5e7eb;
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 13px;
+  font-size: var(--code-font-size);
   line-height: 1.55;
   margin: 0;
   min-height: 45vh;
   overflow: auto;
   padding: 8px 0;
+  touch-action: pan-x pan-y pinch-zoom;
   white-space: pre;
 }
 
@@ -130,6 +157,21 @@ body.workspaceDiffMode .workspaceDiff {
   border: 1px solid var(--line);
   border-radius: 6px;
   overflow: hidden;
+  box-shadow: var(--soft-shadow);
+}
+
+.diffEmpty,
+.diffError {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.diffError {
+  background: #fee2e2;
+  border-color: #fecaca;
+  color: #7f1d1d;
+  overflow-wrap: anywhere;
 }
 
 .diffTitle {
@@ -141,13 +183,19 @@ body.workspaceDiffMode .workspaceDiff {
   overflow-wrap: anywhere;
 }
 
+.diffBody {
+  overflow: auto;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
 .diffLine {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 13px;
+  font-size: var(--code-font-size);
   margin: 0;
-  overflow-x: auto;
   padding: 2px 10px;
   white-space: pre;
+  width: max-content;
+  min-width: 100%;
 }
 
 .diffLine.add {

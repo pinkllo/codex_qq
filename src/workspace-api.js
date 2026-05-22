@@ -1,9 +1,12 @@
+import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { promisify } from "node:util";
 
 const MAX_DIR_ITEMS = 200;
 const MAX_FILE_BYTES = 200000;
 const MAX_SNAPSHOT_FILES = 800;
+const GIT_MAX_BUFFER_BYTES = 10 * 1024 * 1024;
 const DENIED_SEGMENTS = new Set([
   ".git",
   "node_modules",
@@ -17,6 +20,7 @@ const DENIED_SEGMENTS = new Set([
   "coverage",
 ]);
 const DENIED_FILE_PATTERN = /(^\.env$|\.pem$|\.key$|\.sqlite$|\.db$|\.db-wal$|\.db-shm$)/iu;
+const execFileAsync = promisify(execFile);
 
 export async function createWorkspaceSnapshot(config) {
   const entries = await Promise.all(config.workspaceRoots.map((root) => snapshotRoot(root)));
@@ -65,11 +69,12 @@ async function readWorkspaceFile({ url, config }) {
   return { path: filePath, content: await fs.readFile(filePath, "utf8") };
 }
 
-async function readWorkspaceDiff({ config, workspaceSnapshot }) {
-  const current = await createWorkspaceSnapshot(config);
-  const paths = Array.from(new Set([...workspaceSnapshot.keys(), ...current.keys()])).sort();
-  const files = paths.map((filePath) => diffFile({ filePath, before: workspaceSnapshot.get(filePath), after: current.get(filePath) }));
-  return { files: files.filter((file) => file.changed) };
+async function readWorkspaceDiff({ config }) {
+  const results = await Promise.all(config.workspaceRoots.map(readGitRootDiff));
+  return {
+    files: results.flatMap((result) => result.files),
+    errors: results.flatMap((result) => result.errors),
+  };
 }
 
 async function snapshotRoot(root) {
@@ -161,6 +166,107 @@ function diffFile({ filePath, before = "", after = "" }) {
     changed,
     lines: changed ? diffLines({ before, after }) : [],
   };
+}
+
+async function readGitRootDiff(root) {
+  try {
+    const gitRoot = await findGitRoot(root);
+    const changed = await readChangedPaths({ root, gitRoot });
+    const files = await Promise.all(changed.map((item) => readGitFileDiff({ item, gitRoot })));
+    return { files: files.filter(Boolean), errors: [] };
+  } catch (error) {
+    return { files: [], errors: [formatGitError({ root, error })] };
+  }
+}
+
+function formatGitError({ root, error }) {
+  const message = String(error.stderr || error.message || error).trim();
+  if (message.includes("not a git repository")) {
+    return `${root}: 不是 Git 仓库，无法生成当前修改。`;
+  }
+  return `${root}: ${message}`;
+}
+
+async function findGitRoot(root) {
+  const { stdout } = await execGit({ cwd: root, args: ["rev-parse", "--show-toplevel"] });
+  return path.resolve(stdout.trim());
+}
+
+async function readChangedPaths({ root, gitRoot }) {
+  const relRoot = path.relative(gitRoot, root) || ".";
+  const { stdout } = await execGit({
+    cwd: gitRoot,
+    args: ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--", relRoot],
+  });
+  return parseStatus(stdout).filter((item) => isReviewableStatus(item.status));
+}
+
+function parseStatus(stdout) {
+  return String(stdout || "")
+    .split("\0")
+    .filter(Boolean)
+    .map((entry) => ({ status: entry.slice(0, 2), relPath: entry.slice(3) }));
+}
+
+function isReviewableStatus(status) {
+  return status.trim() && status !== "!!";
+}
+
+async function readGitFileDiff({ item, gitRoot }) {
+  const filePath = path.join(gitRoot, item.relPath);
+  if (item.status === "??") {
+    return readUntrackedFileDiff({ filePath });
+  }
+  const { stdout } = await execGit({
+    cwd: gitRoot,
+    args: ["diff", "--no-color", "--no-ext-diff", "--", item.relPath],
+  });
+  return parseUnifiedDiff({ stdout, fallbackPath: filePath, gitRoot });
+}
+
+async function readUntrackedFileDiff({ filePath }) {
+  const stat = await fs.stat(filePath);
+  if (!stat.isFile() || stat.size > MAX_FILE_BYTES) {
+    return null;
+  }
+  const content = await fs.readFile(filePath, "utf8");
+  return {
+    path: filePath,
+    changed: true,
+    lines: content.split(/\r?\n/u).map((text) => ({ type: "add", text })),
+  };
+}
+
+function parseUnifiedDiff({ stdout, fallbackPath, gitRoot }) {
+  const lines = String(stdout || "").split(/\r?\n/u);
+  const filePath = parseDiffPath({ lines, fallbackPath, gitRoot });
+  const parsed = lines.flatMap(parseDiffLine);
+  return parsed.length ? { path: filePath, changed: true, lines: parsed } : null;
+}
+
+function parseDiffPath({ lines, fallbackPath, gitRoot }) {
+  const marker = lines.find((line) => line.startsWith("+++ b/"));
+  return marker ? path.join(gitRoot, marker.slice(6)) : fallbackPath;
+}
+
+function parseDiffLine(line) {
+  if (!line || line.startsWith("+++") || line.startsWith("---") || line.startsWith("@@")) {
+    return [];
+  }
+  if (line.startsWith("+")) {
+    return [{ type: "add", text: line.slice(1) }];
+  }
+  if (line.startsWith("-")) {
+    return [{ type: "remove", text: line.slice(1) }];
+  }
+  if (line.startsWith(" ")) {
+    return [{ type: "context", text: line.slice(1) }];
+  }
+  return [];
+}
+
+function execGit({ cwd, args }) {
+  return execFileAsync("git", args, { cwd, maxBuffer: GIT_MAX_BUFFER_BYTES });
 }
 
 function diffLines({ before, after }) {

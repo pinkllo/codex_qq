@@ -47,7 +47,8 @@ body.sheetOpen .sheetBackdrop {
 }
 
 .slashCommands,
-.modelList {
+.modelList,
+.commandOptionList {
   display: grid;
   gap: 8px;
   max-height: min(62dvh, 520px);
@@ -60,23 +61,90 @@ body.sheetOpen .sheetBackdrop {
 }
 
 .modelList,
+.commandOptionList,
 .statusPanel {
   grid-template-columns: 1fr;
 }
 
 .slashCommands button,
-.modelList button {
+.modelList button,
+.commandOptionList button {
   background: var(--panel-soft);
   border-color: transparent;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  flex-direction: column;
   justify-content: flex-start;
   min-height: 44px;
   text-align: left;
 }
 
-.modelList button.active {
+.slashCommands button.detected {
+  cursor: not-allowed;
+  opacity: 0.68;
+}
+
+.slashCommands button.detected b::after {
+  color: var(--muted);
+  content: " 未接入";
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.slashCommands b,
+.slashCommands span {
+  display: block;
+  width: 100%;
+}
+
+.slashCommands span {
+  color: var(--muted);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  margin-top: 4px;
+  white-space: normal;
+}
+
+.modelList button.active,
+.commandOptionList button.active {
   background: var(--accent-soft);
   color: var(--accent);
+}
+
+.commandOptionList section {
+  background: var(--panel-soft);
+  border-radius: 16px;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+
+.commandOptionList h3 {
+  font-size: 13px;
+  margin: 0;
+}
+
+.commandOptionList b,
+.commandOptionList span {
+  display: block;
+  width: 100%;
+}
+
+.commandOptionList span {
+  color: var(--muted);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.optionChoices {
+  display: grid;
+  gap: 8px;
+}
+
+.sheetEmpty {
+  color: var(--muted);
+  margin: 0;
 }
 
 .statusPanel {

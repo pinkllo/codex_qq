@@ -15,8 +15,8 @@ export class CodexClient {
     this.activeProcesses = new Set();
   }
 
-  async complete({ message, contextLabel, history, codexSessionId = "", attachments = [] }) {
-    const prompt = this.buildPrompt(message, contextLabel, history, attachments);
+  async complete({ message, codexSessionId = "", attachments = [] }) {
+    const prompt = this.buildPrompt({ message, attachments });
     return withOutputFile(async (outputFile) => {
       const args = this.buildArgs(prompt, outputFile, codexSessionId, attachments);
       const result = await this.runCodex(args);
@@ -27,8 +27,8 @@ export class CodexClient {
     });
   }
 
-  async completeStream({ message, contextLabel, history, codexSessionId = "", attachments = [], onEvent }) {
-    const prompt = this.buildPrompt(message, contextLabel, history, attachments);
+  async completeStream({ message, codexSessionId = "", attachments = [], onEvent }) {
+    const prompt = this.buildPrompt({ message, attachments });
     return withOutputFile(async (outputFile) => {
       const args = addJsonFlag(this.buildArgs(prompt, outputFile, codexSessionId, attachments));
       const result = await runJsonProcess({
@@ -46,22 +46,11 @@ export class CodexClient {
     });
   }
 
-  buildPrompt(message, contextLabel, history, attachments = []) {
-    const parts = [];
-    if (this.config.systemPrompt) {
-      parts.push(`系统要求:\n${this.config.systemPrompt}`);
-    }
-    if (contextLabel) {
-      parts.push(`QQ 上下文:\n${contextLabel}`);
-    }
-    if (history.length) {
-      parts.push(`最近对话:\n${formatHistory(history)}`);
-    }
+  buildPrompt({ message, attachments = [] }) {
     if (attachments.length) {
-      parts.push(`用户上传附件:\n${attachmentPromptLines(attachments).join("\n")}`);
+      return `${message}\n\n用户上传附件:\n${attachmentPromptLines(attachments).join("\n")}`;
     }
-    parts.push(`用户本轮消息:\n${message}`);
-    return parts.join("\n\n");
+    return message;
   }
 
   buildArgs(prompt, outputFile = "", sessionId = "", attachments = []) {
@@ -118,10 +107,6 @@ export class CodexClient {
 
 function appendImageArgs({ args, attachments }) {
   attachments.filter(isImageAttachment).forEach((item) => args.push("--image", item.path));
-}
-
-function formatHistory(history) {
-  return history.map((item) => `${item.role}: ${item.content}`).join("\n");
 }
 
 async function withOutputFile(task) {

@@ -36,8 +36,15 @@
 
   function clearConsumed(items) {
     items.forEach((item) => URL.revokeObjectURL(item.url));
-    pending.splice(0, items.length);
+    items.forEach(removeItem);
     render();
+  }
+
+  function removeItem(item) {
+    const index = pending.indexOf(item);
+    if (index >= 0) {
+      pending.splice(index, 1);
+    }
   }
 
   function render() {

@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 import { AttachmentStore } from "./attachments.js";
 import { listSessionSummaries, readSessionMessages, searchSessionMessages } from "./codex-history.js";
 import { readModelConfig, updateModelConfig } from "./model-config.js";
+import { handlePanelCommandApi } from "./panel-command-api.js";
+import { handlePanelCommandOptionsApi } from "./panel-command-options.js";
 import { handlePanelStatusApi } from "./panel-status-api.js";
 import { handleUploadApi } from "./upload-api.js";
 import { createWorkspaceSnapshot, handleWorkspaceApi } from "./workspace-api.js";
@@ -52,6 +54,16 @@ async function handleApi(options) {
   const workspace = await handleWorkspaceApi({ ...options, workspaceSnapshot, readJsonBody });
   if (workspace.handled) {
     sendJson(response, workspace.status, workspace.payload);
+    return;
+  }
+  const panelCommand = await handlePanelCommandApi({ ...options, readJsonBody });
+  if (panelCommand.handled) {
+    sendJson(response, panelCommand.status, panelCommand.payload);
+    return;
+  }
+  const commandOptions = await handlePanelCommandOptionsApi({ ...options, readJsonBody });
+  if (commandOptions.handled) {
+    sendJson(response, commandOptions.status, commandOptions.payload);
     return;
   }
   const upload = await handleUploadApi({ ...options, store: options.store });
@@ -122,8 +134,6 @@ async function runPanelChat({ request, codexClient, store }) {
   }
   return codexClient.complete({
     message: text,
-    contextLabel: "消息来自 Codex QQ Web 面板。请用适合网页聊天的中文回复。",
-    history: [],
     codexSessionId: String(body.sessionId || ""),
     attachments,
   });
@@ -141,8 +151,6 @@ async function runPanelChatStream({ request, response, codexClient, store }) {
   try {
     const result = await codexClient.completeStream({
       message: text,
-      contextLabel: "消息来自 Codex QQ Web 面板。请用适合网页聊天的中文回复。",
-      history: [],
       codexSessionId: String(body.sessionId || ""),
       attachments,
       onEvent: (event) => sendStreamEvent({ response, event }),

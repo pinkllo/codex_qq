@@ -2,20 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { CodexClient, extractCodexReply, extractSessionId } from "../src/codex-client.js";
 
-test("CodexClient builds prompt with context and history", () => {
+test("CodexClient sends the user message without injected context", () => {
   const client = new CodexClient({
-    systemPrompt: "默认中文",
     codexArgs: ["exec"],
     codexModel: "",
   });
-  const prompt = client.buildPrompt("你好", "来自私聊", [
-    { role: "user", content: "上一问" },
-    { role: "assistant", content: "上一答" },
-  ]);
-  assert.match(prompt, /系统要求:\n默认中文/u);
-  assert.match(prompt, /QQ 上下文:\n来自私聊/u);
-  assert.match(prompt, /user: 上一问/u);
-  assert.match(prompt, /用户本轮消息:\n你好/u);
+  const prompt = client.buildPrompt({ message: "你好" });
+  assert.equal(prompt, "你好");
 });
 
 test("CodexClient appends model argument only when configured", () => {
@@ -30,8 +23,11 @@ test("CodexClient passes image attachments to Codex args", () => {
 });
 
 test("CodexClient includes file attachment paths in prompt", () => {
-  const client = new CodexClient({ systemPrompt: "", codexArgs: ["exec"], codexModel: "" });
-  const prompt = client.buildPrompt("分析", "", [], [{ kind: "file", name: "a.txt", path: "/tmp/a.txt" }]);
+  const client = new CodexClient({ codexArgs: ["exec"], codexModel: "" });
+  const prompt = client.buildPrompt({
+    message: "分析",
+    attachments: [{ kind: "file", name: "a.txt", path: "/tmp/a.txt" }],
+  });
   assert.match(prompt, /用户上传附件:\n- file: a.txt \(\/tmp\/a.txt\)/u);
 });
 

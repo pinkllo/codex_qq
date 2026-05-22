@@ -11,7 +11,9 @@ const REQUEST_MARKER = "## My request for Codex:";
 export async function listSessionSummaries(limit = 50) {
   const raw = await fs.readFile(INDEX_PATH, "utf8");
   const items = raw.split(/\r?\n/).map(parseIndexLine).filter(Boolean);
-  return items
+  const sessionFiles = await walk(SESSIONS_DIR);
+  const summaries = await Promise.all(items.map((item) => enrichSessionSummary({ item, sessionFiles })));
+  return summaries
     .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))
     .slice(0, limit)
     .map((item, index) => ({ ...item, index: index + 1 }));
@@ -19,8 +21,7 @@ export async function listSessionSummaries(limit = 50) {
 
 export async function readSessionMessages(sessionId) {
   const filePath = await findSessionFile(sessionId);
-  const raw = await fs.readFile(filePath, "utf8");
-  return raw.split(/\r?\n/).map(parseMessageLine).filter(Boolean);
+  return readMessagesFromFile(filePath);
 }
 
 export async function searchSessionMessages(query) {
@@ -51,13 +52,27 @@ async function collectMatches({ session, normalized, results }) {
   }
 }
 
+async function enrichSessionSummary({ item, sessionFiles }) {
+  const filePath = findSessionPath({ sessionId: item.id, sessionFiles });
+  if (!filePath) {
+    throw new Error(`Codex session file not found: ${item.id}`);
+  }
+  const messages = await readMessagesFromFile(filePath);
+  const lastInteractionAt = messages.at(-1)?.timestamp || item.updatedAt;
+  return { ...item, updatedAt: lastInteractionAt };
+}
+
 async function findSessionFile(sessionId) {
   const files = await walk(SESSIONS_DIR);
-  const match = files.find((filePath) => filePath.includes(sessionId) && filePath.endsWith(".jsonl"));
+  const match = findSessionPath({ sessionId, sessionFiles: files });
   if (!match) {
     throw new Error(`Codex session file not found: ${sessionId}`);
   }
   return match;
+}
+
+function findSessionPath({ sessionId, sessionFiles }) {
+  return sessionFiles.find((filePath) => filePath.includes(sessionId) && filePath.endsWith(".jsonl"));
 }
 
 async function walk(dir) {
@@ -69,6 +84,11 @@ async function walk(dir) {
 function walkEntry(dir, entry) {
   const fullPath = path.join(dir, entry.name);
   return entry.isDirectory() ? walk(fullPath) : [fullPath];
+}
+
+async function readMessagesFromFile(filePath) {
+  const raw = await fs.readFile(filePath, "utf8");
+  return raw.split(/\r?\n/).map(parseMessageLine).filter(Boolean);
 }
 
 function parseIndexLine(line) {

@@ -7,7 +7,6 @@ const DEFAULT_RATE_LIMIT_MS = 800;
 const DEFAULT_HISTORY_MESSAGES = 20;
 const DEFAULT_ONEBOT_WS_URL = "ws://127.0.0.1:3001";
 const DEFAULT_PANEL_PORT = 8314;
-const DEFAULT_SYSTEM_PROMPT = "你正通过 QQ 与用户对话。默认用中文，回复要简洁、可执行，除非用户要求不要修改文件，否则可以在当前机器上完成代码任务。";
 const DEFAULT_UPLOAD_MAX_BYTES = 20 * 1024 * 1024;
 const MIN_MESSAGE_LENGTH = 200;
 const MIN_HISTORY_MESSAGES = 2;
@@ -147,7 +146,6 @@ export function loadConfig() {
     codexWorkdir,
     codexTimeoutMs: Math.max(0, getInteger("CODEX_TIMEOUT_MS", 0)),
     codexModel: getString("CODEX_MODEL"),
-    systemPrompt: getString("SYSTEM_PROMPT", DEFAULT_SYSTEM_PROMPT),
     maxMessageLength: Math.max(MIN_MESSAGE_LENGTH, getInteger("MAX_MESSAGE_LENGTH", DEFAULT_MAX_MESSAGE_LENGTH)),
     rateLimitMs: Math.max(0, getInteger("RATE_LIMIT_MS", DEFAULT_RATE_LIMIT_MS)),
     localHistoryMaxMessages: Math.max(MIN_HISTORY_MESSAGES, getInteger("LOCAL_HISTORY_MAX_MESSAGES", DEFAULT_HISTORY_MESSAGES)),

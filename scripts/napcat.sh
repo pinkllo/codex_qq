@@ -94,13 +94,74 @@ stop_napcat() {
 
 status_napcat() {
   if is_port_listening "${NAPCAT_PORT}"; then
-    echo "[ok] NapCat OneBot: ${NAPCAT_PORT}"
+    show_onebot_status
     return
   fi
   echo "[down] NapCat OneBot: ${NAPCAT_PORT}"
   local qr
   qr="$(qrcode_path)"
   [[ -f "${qr}" ]] && echo "[info] NapCat 登录二维码: ${qr}"
+}
+
+show_onebot_status() {
+  local result
+  if result="$(query_onebot_status 2>/dev/null)"; then
+    echo "${result}"
+    return
+  fi
+  echo "[warn] NapCat OneBot: ${NAPCAT_PORT} listening, status query failed"
+}
+
+query_onebot_status() {
+  ONEBOT_URL="ws://127.0.0.1:${NAPCAT_PORT}" \
+  ONEBOT_TOKEN="$(env_file_value ONEBOT_ACCESS_TOKEN "" "${ENV_FILE}")" \
+  node --input-type=module <<'EOF'
+import WebSocket from "ws";
+
+const url = process.env.ONEBOT_URL;
+const token = process.env.ONEBOT_TOKEN;
+const headers = token ? { Authorization: `Bearer ${token}` } : {};
+const ws = new WebSocket(url, { headers });
+const timer = setTimeout(() => fail("timeout"), 5000);
+let status = null;
+
+ws.on("open", () => {
+  ws.send(JSON.stringify({ action: "get_status", params: {}, echo: "status" }));
+  ws.send(JSON.stringify({ action: "get_login_info", params: {}, echo: "login" }));
+});
+
+ws.on("message", (buffer) => {
+  const payload = JSON.parse(buffer.toString());
+  if (payload.echo === "status") {
+    status = payload.data || {};
+  }
+  if (payload.echo === "login") {
+    finish(payload.data || {});
+  }
+});
+
+ws.on("error", (error) => fail(String(error.message || error)));
+
+function finish(login) {
+  clearTimeout(timer);
+  const online = status?.online === true;
+  const good = status?.good === true;
+  const prefix = online ? "[ok]" : "[warn]";
+  const nick = login.nickname ? ` ${login.nickname}` : "";
+  console.log(`${prefix} NapCat OneBot: ${process.env.ONEBOT_URL} online=${online} good=${good}${nick}`);
+  ws.close();
+}
+
+function fail(message) {
+  clearTimeout(timer);
+  console.error(message);
+  ws.close();
+  process.exit(1);
+}
+EOF
+  local qr
+  qr="$(qrcode_path)"
+  [[ -f "${qr}" ]] && printf '[info] NapCat 登录二维码: %s\n' "${qr}"
 }
 
 case "${1:-status}" in

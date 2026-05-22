@@ -35,7 +35,7 @@ test("loadConfig works with built-in beginner defaults", async () => {
     assert.equal(config.port, 8313);
     assert.equal(config.panelPort, 8314);
     assert.equal(config.codexCommand, "codex");
-    assert.match(config.systemPrompt, /默认用中文/u);
+    assert.equal(Object.hasOwn(config, "systemPrompt"), false);
   } finally {
     process.chdir(previousCwd);
     await rm(tempDir, { recursive: true, force: true });

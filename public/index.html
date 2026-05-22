@@ -104,52 +104,7 @@
           <h2>/</h2>
           <button id="closeCommandBtn" type="button">关闭</button>
         </div>
-        <div class="slashCommands">
-          <button data-command="/model" type="button">/model</button>
-          <button data-command="/ide" type="button">/ide</button>
-          <button data-command="/permissions" type="button">/permissions</button>
-          <button data-command="/keymap" type="button">/keymap</button>
-          <button data-command="/setup" type="button">/setup</button>
-          <button data-command="/sandbox-add-read-dir" type="button">/sandbox-add-read-dir</button>
-          <button data-command="/experiments" type="button">/experiments</button>
-          <button data-command="/approvals" type="button">/approvals</button>
-          <button data-command="/memory" type="button">/memory</button>
-          <button data-command="/skills" type="button">/skills</button>
-          <button data-command="/hooks" type="button">/hooks</button>
-          <button data-command="/review" type="button">/review</button>
-          <button data-command="/rename" type="button">/rename</button>
-          <button data-command="/new" type="button">/new</button>
-          <button data-command="/resume" type="button">/resume</button>
-          <button data-command="/fork" type="button">/fork</button>
-          <button data-command="/init" type="button">/init</button>
-          <button data-command="/compact" type="button">/compact</button>
-          <button data-command="/plan" type="button">/plan</button>
-          <button data-command="/goal" type="button">/goal</button>
-          <button data-command="/side" type="button">/side</button>
-          <button data-command="/copy" type="button">/copy</button>
-          <button data-command="/raw" type="button">/raw</button>
-          <button data-command="/diff" type="button">/diff</button>
-          <button data-command="/status" type="button">/status</button>
-          <button data-command="/debug-config" type="button">/debug-config</button>
-          <button data-command="/terminal-title" type="button">/terminal-title</button>
-          <button data-command="/status-line" type="button">/status-line</button>
-          <button data-command="/theme" type="button">/theme</button>
-          <button data-command="/pet" type="button">/pet</button>
-          <button data-command="/mcp" type="button">/mcp</button>
-          <button data-command="/apps" type="button">/apps</button>
-          <button data-command="/plugins" type="button">/plugins</button>
-          <button data-command="/quit" type="button">/quit</button>
-          <button data-command="/feedback" type="button">/feedback</button>
-          <button data-command="/rollout-path" type="button">/rollout-path</button>
-          <button data-command="/ps" type="button">/ps</button>
-          <button data-command="/stop" type="button">/stop</button>
-          <button data-command="/clear" type="button">/clear</button>
-          <button data-command="/personality" type="button">/personality</button>
-          <button data-command="/voice" type="button">/voice</button>
-          <button data-command="/audio" type="button">/audio</button>
-          <button data-command="/test-approval" type="button">/test-approval</button>
-          <button data-command="/agent" type="button">/agent</button>
-        </div>
+        <div id="slashCommands" class="slashCommands"></div>
       </section>
       <section id="modelSheet" class="bottomSheet">
         <div class="sheetHeader">
@@ -157,6 +112,13 @@
           <button id="closeModelBtn" type="button">关闭</button>
         </div>
         <div id="modelList" class="modelList"></div>
+      </section>
+      <section id="commandOptionSheet" class="bottomSheet">
+        <div class="sheetHeader">
+          <h2 id="commandOptionTitle">/</h2>
+          <button id="closeCommandOptionBtn" type="button">关闭</button>
+        </div>
+        <div id="commandOptionList" class="commandOptionList"></div>
       </section>
       <section id="statusSheet" class="bottomSheet">
         <div class="sheetHeader">
@@ -167,6 +129,7 @@
       </section>
     </main>
     <script src="/markdown.js"></script>
+    <script src="/stream.js"></script>
     <script src="/app.js"></script>
     <script src="/workspace.js"></script>
     <script src="/uploads.js"></script>

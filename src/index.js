@@ -84,14 +84,6 @@ async function isReplyToBot(event) {
   return String(senderId || "") === String(onebot.selfId || config.botQq || "");
 }
 
-function buildContextLabel(route) {
-  const sender = `${route.senderName || route.userId} (${route.userId})`;
-  if (route.type === "group") {
-    return `消息来自 QQ 群 ${route.groupId}，发送者 ${sender}。请用适合 QQ 的纯文本回复。`;
-  }
-  return `消息来自 QQ 私聊用户 ${sender}。请用适合 QQ 的纯文本回复。`;
-}
-
 async function sendText(route, text) {
   const chunks = splitMessage(text, config.maxMessageLength);
   for (let index = 0; index < chunks.length; index += 1) {
@@ -202,8 +194,6 @@ async function runCodexTurn(route, text) {
       const attachments = await saveOneBotAttachments({ message: route.rawMessage, onebot, store: attachmentStore });
       const result = await codexClient.complete({
         message: text,
-        contextLabel: buildContextLabel(route),
-        history: conversation.messages,
         codexSessionId: conversation.codexSessionId,
         attachments,
       });

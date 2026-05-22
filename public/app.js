@@ -3,6 +3,8 @@ const state = {
   sessions: [],
   activeSessionId: "",
   busy: false,
+  sessionRequestId: 0,
+  searchRequestId: 0,
 };
 
 const MOBILE_QUERY = "(max-width: 820px)";
@@ -64,6 +66,7 @@ window.panelChat = {
   openHistory: openDrawer,
   sendPrompt,
   sessionId: () => state.activeSessionId,
+  stop: requestStop,
 };
 
 async function loadSessions() {
@@ -86,11 +89,15 @@ async function selectSessionAndClose(session) {
 }
 
 async function selectSession(session) {
+  const requestId = ++state.sessionRequestId;
   state.activeSessionId = session.id;
   nodes.activeTitle.textContent = session.title;
   nodes.activeMeta.textContent = session.id;
   renderSessions();
   const payload = await api(`/api/sessions/${session.id}/messages`);
+  if (requestId !== state.sessionRequestId || state.activeSessionId !== session.id) {
+    return;
+  }
   renderMessages(payload.messages || []);
 }
 
@@ -118,11 +125,15 @@ function renderMessageContent(text) {
 
 async function searchHistory() {
   const query = nodes.searchInput.value.trim();
+  const requestId = ++state.searchRequestId;
   if (!query) {
     nodes.searchResults.replaceChildren();
     return;
   }
   const payload = await api(`/api/search?q=${encodeURIComponent(query)}`);
+  if (requestId !== state.searchRequestId || nodes.searchInput.value.trim() !== query) {
+    return;
+  }
   nodes.searchResults.replaceChildren(...(payload.results || []).map(searchResultNode));
 }
 
@@ -146,13 +157,14 @@ async function sendMessage(event) {
 }
 
 async function sendPrompt(text) {
+  const sessionId = state.activeSessionId;
   setBusy(true);
   const attachments = await window.panelUploads?.consume() || [];
   appendDraft(text, "user");
   nodes.messageInput.value = "";
   try {
     const assistant = appendDraft("运行中...", "assistant");
-    await streamChat({ text, assistant, attachments });
+    await streamChat({ text, assistant, attachments, sessionId });
     await loadSessions();
   } catch (error) {
     appendDraft(`错误: ${error.message}`, "assistant");
@@ -162,11 +174,20 @@ async function sendPrompt(text) {
 }
 
 async function stopIfBusy(event) {
-  if (!state.busy) { return; }
-  event.preventDefault(); await api("/api/chat/stop", { method: "POST", body: "{}" }); appendDraft("已请求停止当前任务。", "assistant");
+  if (!state.busy) {
+    return;
+  }
+  event.preventDefault();
+  await requestStop();
+}
+
+async function requestStop() {
+  await api("/api/chat/stop", { method: "POST", body: "{}" });
+  appendDraft("已请求停止当前任务。", "assistant");
 }
 
 function startNewChat() {
+  state.sessionRequestId += 1;
   state.activeSessionId = "";
   nodes.activeTitle.textContent = "新会话";
   nodes.activeMeta.textContent = "发送第一条消息后创建 Codex session";
@@ -226,75 +247,32 @@ function debounce(fn, wait) {
   };
 }
 
-async function streamChat({ text, assistant, attachments }) {
-  const response = await fetch("/api/chat/stream", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${state.token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ sessionId: state.activeSessionId, message: text, attachments }),
+async function streamChat({ text, assistant, attachments, sessionId }) {
+  await window.panelStreamChat({
+    token: state.token,
+    body: { sessionId, message: text, attachments },
+    onMessage: (value) => updateLiveMessage({ assistant, sessionId, text: value }),
+    onDone: (payload) => handleDoneEvent({ assistant, payload, sessionId }),
   });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
-  await readEventStream({ response, assistant });
 }
 
-async function readEventStream({ response, assistant }) {
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) {
-      handleSseChunk({ chunk: buffer, assistant });
-      return;
-    }
-    buffer = consumeSseBuffer({ buffer: buffer + decoder.decode(value, { stream: true }), assistant });
+function handleDoneEvent({ assistant, payload, sessionId }) {
+  const codexSessionId = payload.codexSessionId || sessionId;
+  if (state.activeSessionId === sessionId) {
+    state.activeSessionId = codexSessionId || state.activeSessionId;
+    updateMessage(assistant, payload.reply || "");
   }
-}
-
-function consumeSseBuffer({ buffer, assistant }) {
-  const parts = buffer.split("\n\n");
-  const tail = parts.pop() || "";
-  parts.forEach((chunk) => handleSseChunk({ chunk, assistant }));
-  return tail;
-}
-
-function handleSseChunk({ chunk, assistant }) {
-  const event = parseSseChunk(chunk);
-  if (!event.name) {
-    return;
-  }
-  if (event.name === "message") {
-    updateMessage(assistant, JSON.parse(event.data).text || "");
-    return;
-  }
-  if (event.name === "done") {
-    handleDoneEvent({ assistant, data: event.data });
-    return;
-  }
-  if (event.name === "error") {
-    throw new Error(JSON.parse(event.data).error || "stream failed");
-  }
-}
-
-function handleDoneEvent({ assistant, data }) {
-  const payload = JSON.parse(data);
-  state.activeSessionId = payload.codexSessionId || state.activeSessionId;
-  updateMessage(assistant, payload.reply || "");
-}
-
-function parseSseChunk(chunk) {
-  const lines = String(chunk || "").split(/\r?\n/u);
-  const name = lines.find((line) => line.startsWith("event:"))?.slice(6).trim() || "";
-  const data = lines.filter((line) => line.startsWith("data:")).map((line) => line.slice(5).trim()).join("\n");
-  return { name, data };
 }
 
 function updateMessage(node, text) {
   const body = node.querySelector(".messageBody");
   body.replaceChildren(renderMessageContent(text));
   nodes.messages.scrollTop = nodes.messages.scrollHeight;
+}
+
+function updateLiveMessage({ assistant, sessionId, text }) {
+  if (state.activeSessionId !== sessionId || !assistant.isConnected) {
+    return;
+  }
+  updateMessage(assistant, text);
 }

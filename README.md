@@ -1,6 +1,6 @@
 # Codex QQ
 
-通过 QQ 或手机网页调用本机 Codex CLI。它把 QQ、NapCat OneBot、Web 面板和 Codex 串在一起，让你可以在聊天窗口里完成代码查看、修改、审查和调试。
+通过 QQ 或手机网页调用本机 Codex CLI。它把 QQ 登录运行时、NapCat OneBot、Web 面板和 Codex 串在一个项目目录里，让你可以在聊天窗口里完成代码查看、修改、审查和调试。
 
 ```text
 QQ -> NapCat OneBot -> codex_qq -> Codex CLI
@@ -14,7 +14,7 @@ cd /root/codex_qq
 ./start_all.sh
 ```
 
-首次启动按提示扫码登录 QQ。项目会自动管理 NapCat、OneBot、Web 面板和 Cloudflare 临时链接。
+首次启动按提示扫码登录 QQ。项目会自动把 NapCat 管理在 `data/napcat/`，并启动 OneBot、Web 面板和 Cloudflare 临时链接。
 
 常用运维命令：
 
@@ -95,9 +95,11 @@ PANEL_PORT=8314
 CODEX_COMMAND=codex
 CODEX_ARGS=exec --skip-git-repo-check --sandbox workspace-write
 NAPCAT_AUTO_INSTALL=true
-NAPCAT_ROOT=/root/Napcat
+NAPCAT_ROOT=./data/napcat
 NAPCAT_PORT=3001
 ```
+
+NapCat 运行时文件体积较大，默认放在已忽略的 `data/napcat/`，不会提交到 Git。旧版本使用过的 `/root/Napcat` 和 `/root/.config/QQ` 会在启动时自动迁移到项目目录。
 
 ## 前提
 
@@ -131,7 +133,7 @@ tail -f logs/codex_qq.log
 
 常见情况：
 
-- QQ 未登录：查看 `status.sh` 输出的二维码路径，扫码登录 NapCat。
+- QQ 未登录：查看 `status.sh` 输出的二维码路径，默认在 `data/napcat/` 内，扫码登录 NapCat。
 - 面板打不开：确认 `8314` 端口状态，或重新执行 `./start_all.sh`。
 - Codex 无响应：先运行 `codex --version`，再查看 `logs/codex_qq.log` 中的真实错误。
 - Cloudflare 链接失效：重新发送 `/codex` 或重启服务生成新的临时链接。

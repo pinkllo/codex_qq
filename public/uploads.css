@@ -1,0 +1,40 @@
+.uploadBar {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.uploadButton {
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.uploadButton:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.uploadButton input {
+  display: none;
+}
+
+.uploadList {
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 12px;
+  gap: 6px;
+  min-width: 0;
+}
+
+.uploadList span {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  padding: 4px 6px;
+}

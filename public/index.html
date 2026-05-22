@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Codex QQ Panel</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/workspace.css" />
+    <link rel="stylesheet" href="/uploads.css" />
+    <link rel="stylesheet" href="/mobile.css" />
+  </head>
+  <body>
+    <main class="app">
+      <div id="drawerBackdrop" class="drawerBackdrop"></div>
+      <aside class="sidebar">
+        <div class="topbar">
+          <h1>Codex QQ</h1>
+          <div class="topActions">
+            <button id="refreshBtn" title="刷新">刷新</button>
+            <button id="closeDrawerBtn" class="mobileOnly" title="关闭">关闭</button>
+          </div>
+        </div>
+        <input id="searchInput" class="search" placeholder="搜索历史" />
+        <section>
+          <h2>历史会话</h2>
+          <div id="sessionList" class="list"></div>
+        </section>
+        <section>
+          <h2>搜索结果</h2>
+          <div id="searchResults" class="list"></div>
+        </section>
+      </aside>
+      <section class="content">
+        <header class="contentHeader">
+          <button id="openDrawerBtn" class="mobileOnly" title="历史">历史</button>
+          <div>
+            <h2 id="activeTitle">未选择会话</h2>
+            <p id="activeMeta"></p>
+          </div>
+          <div class="viewTabs">
+            <button id="chatViewBtn" type="button">对话</button>
+            <button id="workspaceViewBtn" type="button">工作区</button>
+          </div>
+          <button id="newChatBtn">新会话</button>
+        </header>
+        <section id="workspacePanel" class="workspacePanel">
+          <div class="workspaceSubtabs">
+            <button id="treeTabBtn" type="button">目录</button>
+            <button id="codeTabBtn" type="button">代码</button>
+            <button id="diffTabBtn" type="button">当前修改</button>
+          </div>
+          <div id="workspaceTreeView" class="workspaceTree">
+            <div class="panelTitle">
+              <h2>文件</h2>
+              <button id="rootBtn" type="button">根目录</button>
+            </div>
+            <div id="workspaceList" class="list"></div>
+          </div>
+          <div id="workspaceCodeView" class="workspaceFile">
+            <div class="codeHeader">
+              <div>
+                <h2 id="fileTitle">未选择文件</h2>
+                <p id="fileMeta" class="fileMeta"></p>
+              </div>
+            </div>
+            <div id="fileContent" class="fileContent"></div>
+          </div>
+          <div id="workspaceDiffView" class="workspaceDiff">
+            <div class="panelTitle">
+              <h2>当前轮次修改</h2>
+              <button id="reviewBtn" type="button">刷新</button>
+            </div>
+            <div id="diffList" class="diffList"></div>
+          </div>
+        </section>
+        <div id="messages" class="messages"></div>
+        <form id="chatForm" class="composer">
+          <button id="commandBtn" class="iconBtn" type="button" title="命令">/</button>
+          <div class="uploadBar">
+            <label class="uploadButton" title="上传附件">+
+              <input id="fileInput" type="file" multiple />
+            </label>
+            <div id="uploadList" class="uploadList"></div>
+          </div>
+          <textarea id="messageInput" rows="3" placeholder="输入消息"></textarea>
+          <button id="sendBtn" type="submit">发送</button>
+        </form>
+      </section>
+      <div id="sheetBackdrop" class="sheetBackdrop"></div>
+      <section id="commandSheet" class="bottomSheet">
+        <div class="sheetHeader">
+          <h2>/</h2>
+          <button id="closeCommandBtn" type="button">关闭</button>
+        </div>
+        <div class="slashCommands">
+          <button data-command="/model" type="button">/model</button>
+          <button data-command="/ide" type="button">/ide</button>
+          <button data-command="/permissions" type="button">/permissions</button>
+          <button data-command="/keymap" type="button">/keymap</button>
+          <button data-command="/setup" type="button">/setup</button>
+          <button data-command="/sandbox-add-read-dir" type="button">/sandbox-add-read-dir</button>
+          <button data-command="/experiments" type="button">/experiments</button>
+          <button data-command="/approvals" type="button">/approvals</button>
+          <button data-command="/memory" type="button">/memory</button>
+          <button data-command="/skills" type="button">/skills</button>
+          <button data-command="/hooks" type="button">/hooks</button>
+          <button data-command="/review" type="button">/review</button>
+          <button data-command="/rename" type="button">/rename</button>
+          <button data-command="/new" type="button">/new</button>
+          <button data-command="/resume" type="button">/resume</button>
+          <button data-command="/fork" type="button">/fork</button>
+          <button data-command="/init" type="button">/init</button>
+          <button data-command="/compact" type="button">/compact</button>
+          <button data-command="/plan" type="button">/plan</button>
+          <button data-command="/goal" type="button">/goal</button>
+          <button data-command="/side" type="button">/side</button>
+          <button data-command="/copy" type="button">/copy</button>
+          <button data-command="/raw" type="button">/raw</button>
+          <button data-command="/diff" type="button">/diff</button>
+          <button data-command="/status" type="button">/status</button>
+          <button data-command="/debug-config" type="button">/debug-config</button>
+          <button data-command="/terminal-title" type="button">/terminal-title</button>
+          <button data-command="/status-line" type="button">/status-line</button>
+          <button data-command="/theme" type="button">/theme</button>
+          <button data-command="/pet" type="button">/pet</button>
+          <button data-command="/mcp" type="button">/mcp</button>
+          <button data-command="/apps" type="button">/apps</button>
+          <button data-command="/plugins" type="button">/plugins</button>
+          <button data-command="/quit" type="button">/quit</button>
+          <button data-command="/feedback" type="button">/feedback</button>
+          <button data-command="/rollout-path" type="button">/rollout-path</button>
+          <button data-command="/ps" type="button">/ps</button>
+          <button data-command="/stop" type="button">/stop</button>
+          <button data-command="/clear" type="button">/clear</button>
+          <button data-command="/personality" type="button">/personality</button>
+          <button data-command="/voice" type="button">/voice</button>
+          <button data-command="/audio" type="button">/audio</button>
+          <button data-command="/test-approval" type="button">/test-approval</button>
+          <button data-command="/agent" type="button">/agent</button>
+        </div>
+      </section>
+      <section id="modelSheet" class="bottomSheet">
+        <div class="sheetHeader">
+          <h2>/model</h2>
+          <button id="closeModelBtn" type="button">关闭</button>
+        </div>
+        <div id="modelList" class="modelList"></div>
+      </section>
+    </main>
+    <script src="/markdown.js"></script>
+    <script src="/app.js"></script>
+    <script src="/workspace.js"></script>
+    <script src="/uploads.js"></script>
+    <script src="/commands.js"></script>
+  </body>
+</html>

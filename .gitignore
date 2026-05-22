@@ -1,0 +1,9 @@
+.env
+data/
+logs/
+node_modules/
+npm-debug.log*
+*.db
+*.db-shm
+*.db-wal
+.DS_Store

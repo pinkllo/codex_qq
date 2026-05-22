@@ -1,0 +1,15 @@
+{
+  "name": "codex_qq",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OneBot v11 bridge for talking to Codex from QQ",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {}
+}

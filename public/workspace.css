@@ -71,6 +71,11 @@ body.workspaceDiffMode .workspaceDiff {
   margin-bottom: 12px;
 }
 
+.panelActions {
+  display: flex;
+  gap: 8px;
+}
+
 .panelTitle h2,
 .codeHeader h2 {
   font-size: 16px;
@@ -254,6 +259,16 @@ body.workspaceDiffMode .workspaceDiff {
     flex: 1;
     min-height: 40px;
     padding: 0 10px;
+  }
+
+  .codeHeader {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .codeTools,
+  .panelActions {
+    flex-wrap: wrap;
   }
 
   .workspaceTree,

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { AttachmentStore } from "./attachments.js";
 import { listSessionSummaries, readSessionMessages, searchSessionMessages } from "./codex-history.js";
 import { readModelConfig, updateModelConfig } from "./model-config.js";
+import { handlePanelStatusApi } from "./panel-status-api.js";
 import { handleUploadApi } from "./upload-api.js";
 import { createWorkspaceSnapshot, handleWorkspaceApi } from "./workspace-api.js";
 
@@ -55,11 +56,16 @@ async function handleApi(options) {
   }
   const upload = await handleUploadApi({ ...options, store: options.store });
   if (upload.handled) {
+    if (upload.raw) {
+      sendRaw(response, upload);
+      return;
+    }
     sendJson(response, upload.status, upload.payload);
     return;
   }
-  if (request.method === "GET" && url.pathname === "/api/status") {
-    sendJson(response, 200, { status: "ok" });
+  const panelStatus = await handlePanelStatusApi(options);
+  if (panelStatus.handled) {
+    sendJson(response, panelStatus.status, panelStatus.payload);
     return;
   }
   if (url.pathname === "/api/model") {
@@ -182,6 +188,11 @@ function readJsonBody(request) {
 function sendJson(response, status, payload) {
   response.writeHead(status, JSON_HEADERS);
   response.end(JSON.stringify(payload));
+}
+
+function sendRaw(response, payload) {
+  response.writeHead(payload.status, payload.headers || {});
+  response.end(payload.body);
 }
 
 function startEventStream(response) {

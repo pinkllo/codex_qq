@@ -30,6 +30,7 @@ nodes.openDrawerBtn.addEventListener("click", openDrawer);
 nodes.closeDrawerBtn.addEventListener("click", closeDrawer);
 nodes.drawerBackdrop.addEventListener("click", closeDrawer);
 nodes.chatForm.addEventListener("submit", sendMessage);
+nodes.sendBtn.addEventListener("click", stopIfBusy);
 nodes.searchInput.addEventListener("input", debounce(searchHistory, 300));
 nodes.messageInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey) {
@@ -61,6 +62,7 @@ window.panelChat = {
   append: appendDraft,
   newChat: startNewChat,
   openHistory: openDrawer,
+  sendPrompt,
   sessionId: () => state.activeSessionId,
 };
 
@@ -140,6 +142,10 @@ async function sendMessage(event) {
     nodes.messageInput.value = "";
     return;
   }
+  await sendPrompt(text);
+}
+
+async function sendPrompt(text) {
   setBusy(true);
   const attachments = window.panelUploads?.consume() || [];
   appendDraft(text, "user");
@@ -153,6 +159,11 @@ async function sendMessage(event) {
   } finally {
     setBusy(false);
   }
+}
+
+async function stopIfBusy(event) {
+  if (!state.busy) { return; }
+  event.preventDefault(); await api("/api/chat/stop", { method: "POST", body: "{}" }); appendDraft("已请求停止当前任务。", "assistant");
 }
 
 function startNewChat() {
@@ -186,8 +197,7 @@ function itemNode(title, meta, active) {
 
 function setBusy(value) {
   state.busy = value;
-  nodes.sendBtn.disabled = value;
-  nodes.sendBtn.textContent = value ? "运行中" : "发送";
+  nodes.sendBtn.textContent = value ? "停止" : "发送";
 }
 
 function showError(error) {

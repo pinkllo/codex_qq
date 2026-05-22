@@ -5,6 +5,7 @@
     sheetBackdrop: document.querySelector("#sheetBackdrop"),
     commandSheet: document.querySelector("#commandSheet"),
     modelSheet: document.querySelector("#modelSheet"),
+    statusSheet: document.querySelector("#statusSheet"),
     closeModelBtn: document.querySelector("#closeModelBtn"),
     modelList: document.querySelector("#modelList"),
     messageInput: document.querySelector("#messageInput"),
@@ -40,6 +41,7 @@
     document.body.classList.remove("sheetOpen");
     nodes.commandSheet.classList.remove("open");
     nodes.modelSheet.classList.remove("open");
+    nodes.statusSheet.classList.remove("open");
   }
 
   function runCommand(command) {

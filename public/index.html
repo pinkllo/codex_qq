@@ -42,6 +42,7 @@
             <button id="chatViewBtn" type="button">对话</button>
             <button id="workspaceViewBtn" type="button">工作区</button>
           </div>
+          <button id="statusBtn" class="circleBtn" title="状态">i</button>
           <button id="newChatBtn" class="circleBtn" title="新会话">＋</button>
         </header>
         <section id="workspacePanel" class="workspacePanel">
@@ -64,6 +65,8 @@
                 <p id="fileMeta" class="fileMeta"></p>
               </div>
               <div class="codeTools">
+                <button id="explainFileBtn" type="button">解释</button>
+                <button id="askFileBtn" type="button">提问</button>
                 <button id="zoomOutBtn" type="button" title="缩小代码">-</button>
                 <button id="zoomResetBtn" type="button" title="重置代码缩放">100%</button>
                 <button id="zoomInBtn" type="button" title="放大代码">+</button>
@@ -74,7 +77,10 @@
           <div id="workspaceDiffView" class="workspaceDiff">
             <div class="panelTitle">
               <h2>当前轮次修改</h2>
-              <button id="reviewBtn" type="button">刷新</button>
+              <div class="panelActions">
+                <button id="reviewDiffBtn" type="button">审查</button>
+                <button id="reviewBtn" type="button">刷新</button>
+              </div>
             </div>
             <div id="diffList" class="diffList"></div>
           </div>
@@ -152,12 +158,20 @@
         </div>
         <div id="modelList" class="modelList"></div>
       </section>
+      <section id="statusSheet" class="bottomSheet">
+        <div class="sheetHeader">
+          <h2>状态</h2>
+          <button id="closeStatusBtn" type="button">关闭</button>
+        </div>
+        <div id="statusPanel" class="statusPanel"></div>
+      </section>
     </main>
     <script src="/markdown.js"></script>
     <script src="/app.js"></script>
     <script src="/workspace.js"></script>
     <script src="/uploads.js"></script>
     <script src="/commands.js"></script>
+    <script src="/status-panel.js"></script>
     <script src="/composer.js"></script>
   </body>
 </html>

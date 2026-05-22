@@ -1,17 +1,42 @@
+import fs from "node:fs/promises";
+import { publicAttachment } from "./attachments.js";
+
 const FORM_DATA_PATTERN = /^multipart\/form-data;\s*boundary=(.+)$/iu;
 
 export async function handleUploadApi({ request, url, store }) {
-  if (request.method !== "POST" || url.pathname !== "/api/uploads") {
-    return { handled: false };
+  const uploadMatch = url.pathname.match(/^\/api\/uploads\/([^/]+)$/u);
+  if (request.method === "GET" && uploadMatch) {
+    return readUploadedFile({ store, id: uploadMatch[1] });
   }
+  if (request.method === "POST" && url.pathname === "/api/uploads") {
+    return saveUploadedFiles({ request, store });
+  }
+  return { handled: false };
+}
+
+async function saveUploadedFiles({ request, store }) {
   const boundary = contentBoundary(request.headers["content-type"]);
   const buffer = await readBodyBuffer(request);
   const files = parseMultipartFiles({ buffer, boundary });
   const attachments = [];
   for (const file of files) {
-    attachments.push(await store.saveBuffer(file));
+    attachments.push(publicAttachment(await store.saveBuffer(file)));
   }
   return { handled: true, status: 200, payload: { attachments } };
+}
+
+async function readUploadedFile({ store, id }) {
+  const item = store.get(id);
+  if (!item) {
+    return { handled: true, status: 404, payload: { error: "not found" } };
+  }
+  return {
+    handled: true,
+    raw: true,
+    status: 200,
+    headers: { "Content-Type": item.mime || "application/octet-stream" },
+    body: await fs.readFile(item.path),
+  };
 }
 
 function contentBoundary(contentType) {

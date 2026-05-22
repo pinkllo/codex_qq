@@ -32,6 +32,10 @@ export class AttachmentStore {
       return item;
     });
   }
+
+  get(id) {
+    return this.items.get(String(id)) || null;
+  }
 }
 
 export async function saveOneBotAttachments({ message, onebot, store }) {
@@ -115,7 +119,22 @@ function buildItem({ source, name, mime, uploadDir }) {
   const kind = source === "image" || String(mime).startsWith("image/") ? "image" : "file";
   const id = crypto.randomUUID();
   const safeName = safeFileName(name || `${kind}.bin`);
-  return { id, kind, name: safeName, mime, path: path.join(uploadDir, `${id}-${safeName}`) };
+  const filePath = path.join(uploadDir, `${id}-${safeName}`);
+  return { id, kind, name: safeName, mime, path: filePath };
+}
+
+function publicItem(item) {
+  return {
+    id: item.id,
+    kind: item.kind,
+    name: item.name,
+    mime: item.mime,
+    url: `/api/uploads/${item.id}`,
+  };
+}
+
+export function publicAttachment(item) {
+  return publicItem(item);
 }
 
 function safeFileName(name) {

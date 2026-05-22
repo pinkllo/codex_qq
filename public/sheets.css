@@ -59,7 +59,8 @@ body.sheetOpen .sheetBackdrop {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.modelList {
+.modelList,
+.statusPanel {
   grid-template-columns: 1fr;
 }
 
@@ -76,4 +77,32 @@ body.sheetOpen .sheetBackdrop {
 .modelList button.active {
   background: var(--accent-soft);
   color: var(--accent);
+}
+
+.statusPanel {
+  display: grid;
+  gap: 12px;
+  max-height: min(66dvh, 560px);
+  overflow-y: auto;
+}
+
+.statusPanel section {
+  background: var(--panel-soft);
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.statusPanel h3 {
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+
+.statusRows,
+.statusLog {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
 }

@@ -12,6 +12,7 @@ const THREAD_ID_PATTERN = /"thread_id"\s*:\s*"([0-9a-f-]{36})"/iu;
 export class CodexClient {
   constructor(config) {
     this.config = config;
+    this.activeProcesses = new Set();
   }
 
   async complete({ message, contextLabel, history, codexSessionId = "", attachments = [] }) {
@@ -35,6 +36,7 @@ export class CodexClient {
         args,
         cwd: this.config.codexWorkdir,
         timeoutMs: this.config.codexTimeoutMs,
+        onChild: (child) => this.trackProcess(child),
         onEvent,
       });
       return {
@@ -93,7 +95,24 @@ export class CodexClient {
       args,
       cwd: this.config.codexWorkdir,
       timeoutMs: this.config.codexTimeoutMs,
+      onChild: (child) => this.trackProcess(child),
     });
+  }
+
+  stopActive() {
+    const active = Array.from(this.activeProcesses).filter((child) => child.exitCode === null);
+    active.forEach((child) => child.kill("SIGTERM"));
+    return active.length;
+  }
+
+  activeCount() {
+    return Array.from(this.activeProcesses).filter((child) => child.exitCode === null).length;
+  }
+
+  trackProcess(child) {
+    this.activeProcesses.add(child);
+    child.once("close", () => this.activeProcesses.delete(child));
+    child.once("error", () => this.activeProcesses.delete(child));
   }
 }
 
@@ -127,7 +146,7 @@ async function readCodexReply(outputFile, stderr) {
   }
 }
 
-function runProcess({ command, args, cwd, timeoutMs }) {
+function runProcess({ command, args, cwd, timeoutMs, onChild }) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd,
@@ -135,6 +154,7 @@ function runProcess({ command, args, cwd, timeoutMs }) {
       shell: false,
       stdio: ["ignore", "pipe", "pipe"],
     });
+    onChild?.(child);
     const buffers = createBuffers();
     const timer = createTimer(child, timeoutMs);
     child.stdout.setEncoding(STDIO_ENCODING);
@@ -149,9 +169,10 @@ function runProcess({ command, args, cwd, timeoutMs }) {
   });
 }
 
-function runJsonProcess({ command, args, cwd, timeoutMs, onEvent }) {
+function runJsonProcess({ command, args, cwd, timeoutMs, onChild, onEvent }) {
   return new Promise((resolve, reject) => {
     const child = spawnProcess({ command, args, cwd });
+    onChild?.(child);
     const buffers = createBuffers();
     const parser = createJsonLineParser(onEvent);
     const timer = createTimer(child, timeoutMs);

@@ -36,12 +36,34 @@
   min-width: 0;
 }
 
-.uploadList span {
+.uploadItem {
+  align-items: center;
   background: var(--panel-soft);
   border-radius: 999px;
-  max-width: 180px;
+  display: inline-flex;
+  gap: 6px;
+  max-width: 240px;
   overflow: hidden;
-  padding: 5px 8px;
+  padding: 4px 6px;
+}
+
+.uploadItem img {
+  border-radius: 50%;
+  height: 24px;
+  object-fit: cover;
+  width: 24px;
+}
+
+.uploadItem b {
+  font-weight: 500;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.uploadItem button {
+  background: transparent;
+  border: 0;
+  min-height: 24px;
+  padding: 0 4px;
 }

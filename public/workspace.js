@@ -23,6 +23,9 @@
     fileContent: document.querySelector("#fileContent"),
     diffList: document.querySelector("#diffList"),
     reviewBtn: document.querySelector("#reviewBtn"),
+    reviewDiffBtn: document.querySelector("#reviewDiffBtn"),
+    explainFileBtn: document.querySelector("#explainFileBtn"),
+    askFileBtn: document.querySelector("#askFileBtn"),
     zoomOutBtn: document.querySelector("#zoomOutBtn"),
     zoomResetBtn: document.querySelector("#zoomResetBtn"),
     zoomInBtn: document.querySelector("#zoomInBtn"),
@@ -35,12 +38,16 @@
   nodes.diffTabBtn.addEventListener("click", loadDiff);
   nodes.rootBtn.addEventListener("click", loadRoots);
   nodes.reviewBtn.addEventListener("click", loadDiff);
+  nodes.reviewDiffBtn.addEventListener("click", reviewDiff);
+  nodes.explainFileBtn.addEventListener("click", explainFile);
+  nodes.askFileBtn.addEventListener("click", askFile);
   nodes.zoomOutBtn.addEventListener("click", () => setCodeScale(state.codeScale - CODE_SCALE_STEP));
   nodes.zoomResetBtn.addEventListener("click", () => setCodeScale(1));
   nodes.zoomInBtn.addEventListener("click", () => setCodeScale(state.codeScale + CODE_SCALE_STEP));
 
   window.workspacePanel = {
     showWorkspace,
+    showChat,
     showCode: () => showWorkspaceTab("code"),
     showDiff: () => loadDiff().catch(showWorkspaceError),
   };
@@ -192,6 +199,29 @@
 
   function showChat() {
     document.body.classList.remove("workspaceMode");
+  }
+
+  function explainFile() {
+    if (!state.selectedPath) {
+      return;
+    }
+    submitWorkspacePrompt(`请解释这个文件的作用和关键逻辑：${state.selectedPath}`);
+  }
+
+  function askFile() {
+    if (!state.selectedPath) {
+      return;
+    }
+    submitWorkspacePrompt(`请基于这个文件回答我的问题：${state.selectedPath}`);
+  }
+
+  function reviewDiff() {
+    submitWorkspacePrompt("请审查当前工作区 Git diff，指出风险、bug 和缺少的测试。");
+  }
+
+  function submitWorkspacePrompt(text) {
+    showChat();
+    window.panelChat.sendPrompt(text).catch(showWorkspaceError);
   }
 
   function setBusy(value) {

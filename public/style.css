@@ -261,6 +261,7 @@ textarea {
   background: #111111;
   border-color: #111111;
   color: #ffffff;
+  min-height: 46px;
   min-width: 74px;
 }
 

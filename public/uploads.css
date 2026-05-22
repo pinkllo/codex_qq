@@ -2,7 +2,6 @@
   align-items: center;
   display: flex;
   gap: 8px;
-  grid-column: 1 / -1;
   min-width: 0;
 }
 
@@ -31,15 +30,19 @@
 .uploadList {
   color: var(--muted);
   display: flex;
-  flex: 1;
   flex-wrap: nowrap;
   font-size: 12px;
   gap: 6px;
+  grid-column: 1 / -1;
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   padding: 2px 0;
   scrollbar-width: thin;
+}
+
+.uploadList:empty {
+  display: none;
 }
 
 .uploadItem {

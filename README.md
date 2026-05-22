@@ -1,75 +1,38 @@
 # Codex QQ
 
-让你通过 QQ 或手机网页和本机 Codex CLI 对话。
+通过 QQ 或手机网页调用本机 Codex CLI。它把 QQ、NapCat OneBot、Web 面板和 Codex 串在一起，让你可以在聊天窗口里完成代码查看、修改、审查和调试。
 
 ```text
-QQ -> NapCat -> codex_qq -> Codex CLI
-手机浏览器 -> 临时公网链接 -> codex_qq -> Codex CLI
+QQ -> NapCat OneBot -> codex_qq -> Codex CLI
+手机浏览器 -> Cloudflare 临时链接 -> codex_qq -> Codex CLI
 ```
 
-## 小白启动
+## 快速启动
 
 ```bash
 cd /root/codex_qq
 ./start_all.sh
 ```
 
-第一次启动后按提示扫码登录 QQ。端口、OneBot 地址、Codex 参数、Web 面板端口都已经内置默认值，不需要手动配置。
+首次启动按提示扫码登录 QQ。项目会自动管理 NapCat、OneBot、Web 面板和 Cloudflare 临时链接。
 
-查看状态：
+常用运维命令：
 
 ```bash
 ./status.sh
-```
-
-停止：
-
-```bash
 ./stop_all.sh
+npm test
 ```
 
-## 只需要关心的配置
+默认本地地址：
 
-`.env` 默认很短：
-
-```env
-NAPCAT_QQ_ID=
-CODEX_WORKDIR=/root
-WORKSPACE_ROOTS=/root
-```
-
-- `NAPCAT_QQ_ID`：可选。填机器人 QQ 号会优先打开这个账号的登录流程；不填也能扫码登录。
-- `CODEX_WORKDIR`：可选。Codex 默认工作目录。
-- `WORKSPACE_ROOTS`：可选。Web 面板里能查看的代码目录。
-
-## 默认内置项
-
-这些不需要写进 `.env`：
-
-```env
-ONEBOT_WS_URL=ws://127.0.0.1:3001
-PORT=8313
-PANEL_PORT=8314
-CODEX_COMMAND=codex
-CODEX_ARGS=exec --skip-git-repo-check --sandbox workspace-write
-```
-
-NapCat 也由项目管理：
-
-```env
-NAPCAT_AUTO_INSTALL=true
-NAPCAT_ROOT=/root/Napcat
-NAPCAT_PORT=3001
-```
-
-本机没有 NapCat 时，`./start_all.sh` 会自动调用 NapCat 官方 Linux installer。已有 NapCat 时，会自动复用 `/root/Napcat/opt/QQ/qq` 或 `/opt/QQ/qq`。
+- 健康检查：`http://127.0.0.1:8313/health`
+- Web 面板：`http://127.0.0.1:8314/`
+- OneBot WebSocket：`ws://127.0.0.1:3001`
 
 ## 使用方式
 
-- QQ 私聊机器人：直接发消息。
-- QQ 群聊机器人：默认需要 `@机器人`、回复机器人，或包含关键词。
-- 手机网页：在 QQ 里发送 `/codex`，机器人会返回 Cloudflare 临时链接。
-- 新开 QQ 普通聊天：发送 `/new`。
+QQ 私聊机器人时，直接发送需求即可。群聊中默认需要 `@机器人`、回复机器人消息，或命中配置的关键词。
 
 常用 QQ 命令：
 
@@ -84,36 +47,91 @@ NAPCAT_PORT=3001
 /resume 1
 ```
 
-Web 面板支持：
+- `/codex`：返回手机可打开的 Web 面板链接。
+- `/new`：新建并切换 QQ 对话。
+- `/sessions`、`/use`：查看和切换本地 QQ 对话。
+- `/codexsessions`、`/resume`：接入 Codex CLI 历史 session。
 
-- 手机端对话
-- 文件和图片上传
-- Markdown 渲染
-- 流式输出
-- 历史 Codex session
-- 工作区文件查看
-- 当前修改 diff
-- `/` 命令抽屉
-- `/model` 模型选择
+## Web 面板
 
-附件处理：
+Web 面板适合在手机上使用，也可以在桌面浏览器打开。当前界面包含：
 
-- 图片会保存到本地，并通过 Codex CLI 的 `--image` 传入。
-- 普通文件会保存到本地，文件路径会写入本轮提示词，Codex 可读取分析。
-- QQ 图片/文件和 Web 面板上传走同一套保存逻辑。
+- 对话：流式输出、Markdown 渲染、文件和图片上传、`/` 命令抽屉、`/model` 模型选择。
+- 工作区：浏览 `WORKSPACE_ROOTS` 内的文件、查看代码、查看当前 Git 修改 diff。
+- 历史：搜索和切换 Codex 历史 session。
 
-## 必要前提
+附件处理规则：
 
-只需要确认本机已经能运行 Codex CLI：
+- 图片会保存到本地，并通过 Codex CLI 的 `--image` 参数传入。
+- 普通文件会保存到本地，文件路径会写入本轮提示词，供 Codex 读取分析。
+- QQ 附件和 Web 面板上传共用同一套本地保存逻辑。
+
+## 配置
+
+正常情况下只需要关心 `.env` 里的少量配置：
+
+```env
+NAPCAT_QQ_ID=
+CODEX_WORKDIR=/root
+WORKSPACE_ROOTS=/root
+UPLOAD_DIR=./data/uploads
+UPLOAD_MAX_BYTES=20971520
+```
+
+- `NAPCAT_QQ_ID`：可选。填机器人 QQ 号会优先进入该账号登录流程。
+- `CODEX_WORKDIR`：Codex CLI 的默认工作目录。
+- `WORKSPACE_ROOTS`：Web 面板允许查看的工作区，多个目录用逗号分隔。
+- `UPLOAD_DIR`：附件保存目录。
+- `UPLOAD_MAX_BYTES`：单个附件大小上限，默认 20 MB。
+
+这些值已有内置默认值，通常不用写进 `.env`：
+
+```env
+ONEBOT_WS_URL=ws://127.0.0.1:3001
+PORT=8313
+PANEL_PORT=8314
+CODEX_COMMAND=codex
+CODEX_ARGS=exec --skip-git-repo-check --sandbox workspace-write
+NAPCAT_AUTO_INSTALL=true
+NAPCAT_ROOT=/root/Napcat
+NAPCAT_PORT=3001
+```
+
+## 前提
+
+本机需要能运行 Codex CLI：
 
 ```bash
 codex --version
 ```
 
-如果没有 Codex CLI：
+如果未安装：
 
 ```bash
 npm install -g @openai/codex@latest
 ```
 
-服务不会模拟成功。Codex、NapCat、QQ 登录、Cloudflare 或权限出错时，会直接显示错误或写入日志。
+还需要允许项目启动 NapCat、监听本地端口，并在需要手机访问时启动 `cloudflared` 临时隧道。
+
+## 排障
+
+查看整体状态：
+
+```bash
+./status.sh
+```
+
+查看服务日志：
+
+```bash
+tail -f logs/codex_qq.log
+```
+
+常见情况：
+
+- QQ 未登录：查看 `status.sh` 输出的二维码路径，扫码登录 NapCat。
+- 面板打不开：确认 `8314` 端口状态，或重新执行 `./start_all.sh`。
+- Codex 无响应：先运行 `codex --version`，再查看 `logs/codex_qq.log` 中的真实错误。
+- Cloudflare 链接失效：重新发送 `/codex` 或重启服务生成新的临时链接。
+
+服务不会模拟成功。Codex、NapCat、QQ 登录、Cloudflare 或权限出错时，会直接返回错误或写入日志。

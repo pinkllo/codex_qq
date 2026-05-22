@@ -4,30 +4,40 @@
   const list = document.querySelector("#uploadList");
   const pending = [];
 
-  input.addEventListener("change", () => uploadFiles(input.files).catch(showError));
+  input.addEventListener("change", () => addFiles(input.files));
   window.panelUploads = { consume };
 
-  async function uploadFiles(files) {
-    if (!files.length) {
-      return;
+  function addFiles(files) {
+    Array.from(files || []).forEach((file) => pending.push(fileItem(file)));
+    input.value = "";
+    render();
+  }
+
+  async function consume() {
+    if (!pending.length) {
+      return [];
     }
+    const snapshot = [...pending];
+    const ids = await uploadPending(snapshot);
+    clearConsumed(snapshot);
+    return ids;
+  }
+
+  async function uploadPending(items) {
     const form = new FormData();
-    Array.from(files).forEach((file) => form.append("files", file, file.name));
+    items.forEach((item) => form.append("files", item.file, item.name));
     const response = await fetch("/api/uploads", { method: "POST", headers: authHeaders(), body: form });
     const payload = await response.json();
     if (!response.ok) {
       throw new Error(payload.error || `HTTP ${response.status}`);
     }
-    pending.push(...decorateAttachments(payload.attachments, files));
-    render();
-    input.value = "";
+    return payload.attachments.map((item) => item.id);
   }
 
-  function consume() {
-    const ids = pending.map((item) => item.id);
-    pending.length = 0;
+  function clearConsumed(items) {
+    items.forEach((item) => URL.revokeObjectURL(item.url));
+    pending.splice(0, items.length);
     render();
-    return ids;
   }
 
   function render() {
@@ -37,17 +47,26 @@
   function uploadItemNode(item) {
     const node = document.createElement("span");
     node.className = item.kind === "image" ? "uploadItem image" : "uploadItem file";
-    if (item.kind === "image") {
-      node.append(imageNode(item));
-    }
+    if (item.kind === "image") { node.append(imageNode(item)); }
     node.append(textNode(`${item.name} · ${formatBytes(item.size)}`), removeButton(item.id));
     return node;
+  }
+
+  function fileItem(file) {
+    return {
+      file,
+      id: crypto.randomUUID(),
+      kind: file.type.startsWith("image/") ? "image" : "file",
+      name: file.name || "attachment.bin",
+      size: file.size,
+      url: URL.createObjectURL(file),
+    };
   }
 
   function imageNode(item) {
     const image = document.createElement("img");
     image.alt = "";
-    image.src = withToken(item.url);
+    image.src = item.url;
     return image;
   }
 
@@ -67,35 +86,19 @@
 
   function removePending(id) {
     const index = pending.findIndex((item) => item.id === id);
-    if (index >= 0) {
-      pending.splice(index, 1);
-      render();
-    }
-  }
-
-  function decorateAttachments(attachments, files) {
-    return attachments.map((item, index) => ({ ...item, size: files[index]?.size || 0 }));
+    if (index < 0) { return; }
+    URL.revokeObjectURL(pending[index].url);
+    pending.splice(index, 1);
+    render();
   }
 
   function formatBytes(bytes) {
-    if (bytes < 1024) {
-      return `${bytes} B`;
-    }
-    if (bytes < 1024 * 1024) {
-      return `${Math.round(bytes / 1024)} KB`;
-    }
+    if (bytes < 1024) { return `${bytes} B`; }
+    if (bytes < 1024 * 1024) { return `${Math.round(bytes / 1024)} KB`; }
     return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
   }
 
   function authHeaders() {
     return token ? { "Authorization": `Bearer ${token}` } : {};
-  }
-
-  function withToken(url) {
-    return token ? `${url}?token=${encodeURIComponent(token)}` : url;
-  }
-
-  function showError(error) {
-    window.panelChat.append(`上传失败: ${error.message}`, "assistant");
   }
 })();

@@ -147,7 +147,7 @@ async function sendMessage(event) {
 
 async function sendPrompt(text) {
   setBusy(true);
-  const attachments = window.panelUploads?.consume() || [];
+  const attachments = await window.panelUploads?.consume() || [];
   appendDraft(text, "user");
   nodes.messageInput.value = "";
   try {

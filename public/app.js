@@ -68,9 +68,6 @@ async function loadSessions() {
   const payload = await api("/api/sessions");
   state.sessions = payload.sessions || [];
   renderSessions();
-  if (!state.activeSessionId && state.sessions[0] && nodes.messages.childElementCount === 0) {
-    await selectSession(state.sessions[0]);
-  }
 }
 
 function renderSessions() {

@@ -1,19 +1,23 @@
 @media (max-width: 820px) {
+  body {
+    background: #f4f7fd;
+  }
+
   .app {
     display: block;
   }
 
   .sidebar {
-    border-right: 1px solid var(--line);
+    border-right: 0;
     box-shadow: var(--shadow);
     height: 100dvh;
     left: 0;
-    max-width: 380px;
-    padding: 14px;
+    max-width: 390px;
+    padding: 18px;
     position: fixed;
     top: 0;
     transform: translateX(-104%);
-    transition: transform 160ms ease;
+    transition: transform 180ms ease;
     width: 88vw;
     z-index: 20;
   }
@@ -23,13 +27,13 @@
   }
 
   .drawerBackdrop {
-    background: rgb(15 23 42 / 42%);
+    background: rgb(15 23 42 / 34%);
     display: block;
     inset: 0;
     opacity: 0;
     pointer-events: none;
     position: fixed;
-    transition: opacity 160ms ease;
+    transition: opacity 180ms ease;
     z-index: 10;
   }
 
@@ -47,53 +51,75 @@
   }
 
   .contentHeader {
-    gap: 8px;
-    padding: 10px;
+    background: rgb(244 247 253 / 86%);
+    gap: 10px;
+    padding: 8px 14px 6px;
   }
 
-  .contentHeader > div {
-    min-width: 0;
+  .viewTabs {
+    background: rgb(255 255 255 / 74%);
+    border-radius: 999px;
+    box-shadow: 0 6px 24px rgb(24 28 38 / 6%);
+    left: 50%;
+    padding: 4px;
+    position: absolute;
+    top: 8px;
+    transform: translateX(-50%);
   }
 
-  .contentHeader h2 {
-    font-size: 16px;
-  }
-
-  .contentHeader p {
-    display: none;
+  .viewTabs button {
+    min-height: 38px;
+    padding: 0 16px;
   }
 
   .messages {
-    padding: 12px 10px;
+    padding: 10px 18px 12px;
   }
 
   .message {
-    max-width: 92%;
-    padding: 10px 12px;
+    border-radius: 20px;
+    max-width: 94%;
+    padding: 12px 14px;
   }
 
   .message.assistant {
     margin-right: auto;
   }
 
+  .message.user {
+    max-width: 84%;
+  }
+
   .composer {
-    gap: 8px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
     grid-template-columns: auto auto 1fr auto;
-    padding: 10px;
-    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 12px;
+    margin: 0;
+    min-height: 64px;
+    padding: 8px;
+    position: fixed;
+    right: 12px;
+    z-index: 6;
   }
 
   textarea {
-    max-height: 38dvh;
-    min-height: 48px;
-    resize: none;
+    height: 44px;
+    max-height: 32dvh;
+    min-height: 44px;
+    padding: 12px 4px 9px;
   }
 
-  #sendBtn,
-  #commandBtn,
-  #newChatBtn,
-  #openDrawerBtn {
-    min-height: 44px;
+  #sendBtn {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    min-width: 46px;
+    padding: 0;
+  }
+
+  .messages::after {
+    content: "";
+    display: block;
+    height: 112px;
   }
 
   .slashCommands,

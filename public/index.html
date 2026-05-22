@@ -15,10 +15,10 @@
       <div id="drawerBackdrop" class="drawerBackdrop"></div>
       <aside class="sidebar">
         <div class="topbar">
-          <h1>Codex QQ</h1>
+          <h1>历史</h1>
           <div class="topActions">
-            <button id="refreshBtn" title="刷新">刷新</button>
-            <button id="closeDrawerBtn" class="mobileOnly" title="关闭">关闭</button>
+            <button id="refreshBtn" class="ghostBtn" title="刷新">刷新</button>
+            <button id="closeDrawerBtn" class="circleBtn mobileOnly" title="关闭">×</button>
           </div>
         </div>
         <input id="searchInput" class="search" placeholder="搜索历史" />
@@ -33,16 +33,16 @@
       </aside>
       <section class="content">
         <header class="contentHeader">
-          <button id="openDrawerBtn" class="mobileOnly" title="历史">历史</button>
-          <div>
-            <h2 id="activeTitle">未选择会话</h2>
+          <button id="openDrawerBtn" class="circleBtn mobileOnly" title="历史">☰</button>
+          <div class="sessionStatus" aria-live="polite">
+            <h2 id="activeTitle">新会话</h2>
             <p id="activeMeta"></p>
           </div>
           <div class="viewTabs">
             <button id="chatViewBtn" type="button">对话</button>
             <button id="workspaceViewBtn" type="button">工作区</button>
           </div>
-          <button id="newChatBtn">新会话</button>
+          <button id="newChatBtn" class="circleBtn" title="新会话">＋</button>
         </header>
         <section id="workspacePanel" class="workspacePanel">
           <div class="workspaceSubtabs">
@@ -88,7 +88,7 @@
             </label>
             <div id="uploadList" class="uploadList"></div>
           </div>
-          <textarea id="messageInput" rows="3" placeholder="输入消息"></textarea>
+          <textarea id="messageInput" rows="1" placeholder="输入消息"></textarea>
           <button id="sendBtn" type="submit">发送</button>
         </form>
       </section>
@@ -158,5 +158,6 @@
     <script src="/workspace.js"></script>
     <script src="/uploads.js"></script>
     <script src="/commands.js"></script>
+    <script src="/composer.js"></script>
   </body>
 </html>

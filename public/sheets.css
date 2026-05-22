@@ -1,10 +1,10 @@
 .sheetBackdrop {
-  background: rgb(15 23 42 / 42%);
+  background: rgb(15 23 42 / 34%);
   inset: 0;
   opacity: 0;
   pointer-events: none;
   position: fixed;
-  transition: opacity 160ms ease;
+  transition: opacity 180ms ease;
   z-index: 30;
 }
 
@@ -15,14 +15,14 @@ body.sheetOpen .sheetBackdrop {
 
 .bottomSheet {
   background: var(--panel);
-  border-radius: 12px 12px 0 0;
+  border-radius: 28px 28px 0 0;
   bottom: 0;
   box-shadow: var(--shadow);
   display: grid;
   gap: 14px;
   left: 50%;
   max-width: 680px;
-  padding: 16px;
+  padding: 18px;
   position: fixed;
   transform: translate(-50%, 110%);
   transition: transform 180ms ease;
@@ -42,6 +42,7 @@ body.sheetOpen .sheetBackdrop {
 }
 
 .sheetHeader h2 {
+  font-size: 22px;
   margin: 0;
 }
 
@@ -64,13 +65,15 @@ body.sheetOpen .sheetBackdrop {
 
 .slashCommands button,
 .modelList button {
+  background: var(--panel-soft);
+  border-color: transparent;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  min-height: 40px;
+  justify-content: flex-start;
+  min-height: 44px;
   text-align: left;
 }
 
 .modelList button.active {
   background: var(--accent-soft);
-  border-color: var(--accent);
   color: var(--accent);
 }
